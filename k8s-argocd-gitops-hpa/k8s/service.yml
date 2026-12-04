@@ -1,0 +1,17 @@
+# Service NodePort: expone la aplicación fuera del clúster y reparte
+# las peticiones entre todos los Pods que tengan la etiqueta app=web-hpa.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-hpa
+  labels:
+    app: web-hpa
+spec:
+  type: NodePort
+  selector:
+    app: web-hpa            # asocia el Service con los Pods del Deployment
+  ports:
+    - name: http
+      port: 80              # puerto del Service dentro del clúster
+      targetPort: 80        # puerto del contenedor (containerPort)
+      nodePort: 30090       # puerto abierto en el nodo: http://<IP-minikube>:30090

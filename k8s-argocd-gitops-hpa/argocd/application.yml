@@ -1,0 +1,31 @@
+# Application de Argo CD: conecta el repositorio Git (fuente de verdad)
+# con el clúster. Argo CD revisa el repo cada ~3 minutos y aplica los cambios.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: web-hpa
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/EnzoCortez/k8s-argocd-gitops-hpa.git
+    targetRevision: main
+    path: k8s                    # carpeta con deployment.yml, service.yml y hpa.yml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gitops-lab
+  syncPolicy:
+    automated:                   # Automated Sync
+      prune: true                # borra del clúster lo que se elimine del repo
+      selfHeal: true             # revierte cambios manuales hechos en el clúster
+    syncOptions:
+      - CreateNamespace=true
+      - RespectIgnoreDifferences=true
+  # El HPA cambia spec.replicas; sin esto Argo CD lo vería como "drift"
+  # y lo regresaría a 2 réplicas, peleando con el autoescalado.
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: web-hpa
+      jsonPointers:
+        - /spec/replicas
