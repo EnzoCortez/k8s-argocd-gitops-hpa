@@ -1,6 +1,6 @@
-# Deployment: describe el estado deseado de la aplicación web.
+# Deployment: describe el estado deseado de la aplicaciÃ³n web.
 # Imagen hpa-example (oficial de Kubernetes): servidor PHP/Apache que hace
-# un cálculo pesado en cada petición, ideal para demostrar el HPA.
+# un cÃ¡lculo pesado en cada peticiÃ³n, ideal para demostrar el HPA.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -9,7 +9,7 @@ metadata:
     app: web-hpa
     tier: frontend
 spec:
-  replicas: 2                 # réplicas iniciales (luego las controla el HPA)
+  replicas: 2                 # rÃ©plicas iniciales (luego las controla el HPA)
   revisionHistoryLimit: 5
   selector:
     matchLabels:              # el Deployment administra los Pods con esta etiqueta
@@ -19,6 +19,7 @@ spec:
       labels:                 # debe coincidir con el selector de arriba
         app: web-hpa
         tier: frontend
+        version: v2
     spec:
       containers:
         - name: web-hpa
@@ -26,12 +27,12 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
-              containerPort: 80   # puerto expuesto por la aplicación
+              containerPort: 80   # puerto expuesto por la aplicaciÃ³n
           resources:
             requests:             # lo que el scheduler reserva; base del % del HPA
               cpu: 200m
               memory: 64Mi
-            limits:               # máximo que puede consumir el contenedor
+            limits:               # mÃ¡ximo que puede consumir el contenedor
               cpu: 500m
               memory: 128Mi
           readinessProbe:
